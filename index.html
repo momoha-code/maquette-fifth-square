@@ -88,6 +88,17 @@ scene.fog=new THREE.Fog(scene.background,3200,7000);
 const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,3,16000);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.49;controls.minDistance=20;controls.maxDistance=5000;
+// Garde au sol (18/12/2026) : ni la camera ni le point vise ne passent sous le relief
+const GARDE=5, majControles=controls.update;
+function gardeSol(){const c=camera.position,t=controls.target;let bouge=false;
+  const dt=hAt(t.x,t.z)+1-t.y;if(dt>1e-4){t.y+=dt;c.y+=dt;bouge=true;}
+  let bas=hAt(c.x,c.z)+GARDE;
+  if(c.y<bas-1e-4){const r=c.distanceTo(t),dx=c.x-t.x,dz=c.z-t.z,d=Math.hypot(dx,dz),dy=bas-t.y;
+    if(d>1e-6){const k=Math.sqrt(Math.max(0,r*r-dy*dy))/d;c.x=t.x+dx*k;c.z=t.z+dz*k;}
+    c.y=Math.max(bas,hAt(c.x,c.z)+GARDE);bouge=true;}
+  if(bouge){camera.lookAt(t);besoin=true;}
+  return bouge;}
+controls.update=function(){const r=majControles.call(controls);return gardeSol()||r;};
 
 scene.add(new THREE.HemisphereLight(0xfff8ec,0x8a7d68,0.78));
 const soleil=new THREE.DirectionalLight(0xfff1dc,0.9);
