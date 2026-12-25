@@ -2310,7 +2310,7 @@ const mosaique=(a,b)=>toile(256,256,(g,w,h)=>{const r=alea(14),n=16,u=w/n;g.fill
 const eauMat=(nom,fond,joint,k)=>{const n=ONDE.clone();n.needsUpdate=true;n.repeat.set(1/5.5,1/5.5);return mat(nom,{map:mosaique(fond,joint),normalMap:n,normalScale:new T.Vector2(k||.32,k||.32),roughness:.07,metalness:.12,envMapIntensity:1.15,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})};
 const EAUX={riviere:eauMat('eauRiv','#4fb6c4','#7fd0d8'),bassin:eauMat('eauBas','#3fa9cf','#74c8e2'),bassin_long:eauMat('eauLong','#2f7f9a','#4c9db4',.4),carrele:eauMat('eauCar','#28577c','#3f7099',.36),nage:eauMat('eauNage','#1f6fc4','#4b93d8')};for(const k in EAUX)EAUX[k].color.setScalar(k==='nage'?.6:.62);
 const margelle=mat('margelle',{color:lin('#d9cdb8',.9),roughness:.85}),pierreEau=mat('pierreEau',{color:lin('#a79f92',.85),roughness:.9});
-function planEau(e,L0,o){o=o||{};const p=sens(e.p),A=assise(p),pente=o.y===undefined&&A[1]-A[0]>.95,L=pente?new Lot():L0;if(pente)A[0]=A[1]=0;const y=(o.y===undefined?A[1]-.02:o.y),b=o.bord===undefined?.45:o.bord,m=EAUX[e.t]||EAUX.bassin,il=(e.ilots||[]).filter(i=>i.length>2);
+function planEau(e,L0,o){o=o||{};const p=sens(e.p),A=assise(p),pente=o.y===undefined&&A[1]-A[0]>.95,L=pente?new Lot():L0;if(pente)A[0]=A[1]=0;const y=(o.y===undefined?A[1]+.06:o.y),b=o.bord===undefined?.45:o.bord,m=EAUX[e.t]||EAUX.bassin,il=(e.ilots||[]).filter(i=>i.length>2);
  const ext=decale(p,b);L.prisme(margelle,null,ext,A[0]-.2,y+.14);L.anneau(margelle,ext,b,y-.35,y+.14);L.plat(m,p,y,il);
  const q=p.slice().reverse();q.forEach((a,i)=>L.mur(m,a,q[(i+1)%q.length],y-.3,y+.02));
  for(const i of il){L.prisme(margelle,null,i,y-.3,y+.16);L.anneau(margelle,i,.3,y,y+.16);L.plat(mat('haie'),decale(i,-.3),y+.12)}
